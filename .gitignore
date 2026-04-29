@@ -6,3 +6,4 @@ instance/
 aw_portal.db
 .DS_Store
 .env
+docs/

@@ -1,9 +1,16 @@
+import os
 import weasyprint
 from flask import Flask, render_template, request, redirect, url_for, Response
 from models import db, Client, Report, Account, AccountBalance
 
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///aw_portal.db"
+
+# Fetch database URL from environment, fallback to local SQLite
+db_url = os.environ.get("POSTGRES_URL", "sqlite:///aw_portal.db")
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
