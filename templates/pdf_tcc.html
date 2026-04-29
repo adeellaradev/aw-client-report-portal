@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 8px; }
+
+  .acct-circle {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 1.5px solid #aaa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .acct-name { font-size: 7.5px; font-weight: bold; color: #333; line-height: 1.2; }
+  .acct-bal  { font-size: 8.5px; font-weight: bold; color: #222; margin-top: 2px; }
+  .acct-date { font-size: 6px; color: #888; margin-top: 1px; }
+  .cash-circle {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid #bbb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 6px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .section-row {
+    display: flex;
+    border: 2px dashed #7ab648;
+    flex: 1;
+    min-height: 185px;
+    position: relative;
+    margin-bottom: 5px;
+  }
+  .section-nr {
+    border-color: #aaa;
+    border-style: solid;
+    border-width: 1px;
+  }
+  .section-label {
+    position: absolute;
+    bottom: 4px;
+    font-size: 7.5px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #7ab648;
+  }
+  .section-label-nr { color: #666; }
+
+  .acct-col {
+    flex: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    padding: 8px;
+    gap: 6px;
+  }
+  .center-col {
+    flex: 1.4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    border-left: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+  }
+
+  .gray-box {
+    background: #555;
+    color: white;
+    padding: 5px 12px;
+    text-align: center;
+  }
+  .client-oval {
+    width: 88px;
+    height: 58px;
+    border-radius: 50%;
+    background: #7ab648;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+{% set ao = report.created_at.strftime("%m/%d/%y") %}
+
+<!-- ── HEADER ── -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+  <div style="font-size:9px; line-height:1.6;">
+    <div><strong>NAME</strong>&nbsp;&nbsp;{{ client.name }}</div>
+    <div><strong>DATE</strong>&nbsp;&nbsp;{{ report.created_at.strftime("%B %d, %Y") }}</div>
+  </div>
+  <div class="gray-box">
+    <div style="font-size:8px; letter-spacing:1px;">GRAND TOTAL</div>
+    <div style="font-size:15px; font-weight:bold;">${{ "{:,.2f}".format(report.grand_total) }}</div>
+  </div>
+  <div style="font-size:8px; color:#555; text-align:right;">
+    Liabilities: ${{ "{:,.2f}".format(report.liabilities_total) }}<br>
+    a/o {{ report.created_at.strftime("%m/%d/%Y") }}
+  </div>
+</div>
+
+<!-- ── CLIENT ROW ── -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+  <div class="gray-box" style="min-width:110px; font-size:8px;">
+    <div>Client 1 Retirement Only</div>
+    <div style="font-size:12px; font-weight:bold;">${{ "{:,.2f}".format(report.c1_retirement) }}</div>
+  </div>
+
+  <div class="client-oval">
+    <div style="font-size:10px; font-weight:bold;">Client 1</div>
+    <div style="font-size:7px;">DOB: {{ client.dob }}</div>
+    <div style="font-size:7px;">SSN: ***{{ client.ssn_last4 }}</div>
+  </div>
+
+  <div style="border:1px solid #bbb; background:#f5f5f5; padding:5px 10px; font-size:8px; text-align:center;">
+    Liabilities: ${{ "{:,.2f}".format(report.liabilities_total) }}<br>
+    a/o {{ report.created_at.strftime("%m/%d/%Y") }}
+  </div>
+
+  <div class="client-oval">
+    <div style="font-size:10px; font-weight:bold;">Client 2</div>
+    <div style="font-size:7px;">DOB: {{ client.dob }}</div>
+    <div style="font-size:7px;">SSN: ***{{ client.ssn_last4 }}</div>
+  </div>
+
+  <div class="gray-box" style="min-width:110px; font-size:8px;">
+    <div>Client 2 Retirement Only</div>
+    <div style="font-size:12px; font-weight:bold;">${{ "{:,.2f}".format(report.c2_retirement) }}</div>
+  </div>
+</div>
+
+<!-- ── RETIREMENT SECTION ── -->
+<div class="section-row">
+  <div class="section-label" style="left:6px;">RETIREMENT</div>
+  <div class="section-label" style="right:6px;">RETIREMENT</div>
+
+  <!-- C1 retirement accounts -->
+  <div class="acct-col">
+    {% for b in by_type.c1 %}
+    <div class="acct-circle">
+      <div class="acct-name">{{ b.account.name }}</div>
+      <div class="acct-bal">${{ "{:,.2f}".format(b.balance) }}</div>
+      <div class="acct-date">a/o {{ ao }}</div>
+      {% if b.cash_balance > 0 %}
+      <div class="cash-circle">
+        <div>${{ "{:,.0f}".format(b.cash_balance) }}</div>
+        <div>Cash</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="width:1px; background:#ddd; margin:8px 0;"></div>
+
+  <!-- C2 retirement accounts -->
+  <div class="acct-col">
+    {% for b in by_type.c2 %}
+    <div class="acct-circle">
+      <div class="acct-name">{{ b.account.name }}</div>
+      <div class="acct-bal">${{ "{:,.2f}".format(b.balance) }}</div>
+      <div class="acct-date">a/o {{ ao }}</div>
+      {% if b.cash_balance > 0 %}
+      <div class="cash-circle">
+        <div>${{ "{:,.0f}".format(b.cash_balance) }}</div>
+        <div>Cash</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── NON-RETIREMENT SECTION ── -->
+<div class="section-row section-nr">
+  <div class="section-label section-label-nr" style="left:6px;">NON RETIREMENT</div>
+  <div class="section-label section-label-nr" style="right:6px;">NON RETIREMENT</div>
+
+  <!-- left non-ret -->
+  <div class="acct-col">
+    {% for b in nr_left %}
+    <div class="acct-circle">
+      <div class="acct-name">{{ b.account.name }}</div>
+      <div class="acct-bal">${{ "{:,.2f}".format(b.balance) }}</div>
+      <div class="acct-date">a/o {{ ao }}</div>
+      {% if b.cash_balance > 0 %}
+      <div class="cash-circle">
+        <div>${{ "{:,.0f}".format(b.cash_balance) }}</div>
+        <div>Cash</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- center: trust + liabilities -->
+  <div class="center-col">
+    <!-- Trust circle -->
+    <div style="width:108px; height:108px; border-radius:50%; border:1.5px solid #aaa; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; flex-shrink:0;">
+      <div style="font-size:7px; color:#444; line-height:1.3;">{{ client.name }}<br>Family Trust</div>
+      <div style="font-size:10px; font-weight:bold; color:#222; margin-top:3px;">${{ "{:,.2f}".format(report.trust_value) }}</div>
+      <div style="font-size:6px; color:#888; margin-top:1px;">a/o {{ ao }}</div>
+    </div>
+
+    <!-- Liabilities itemized box -->
+    {% if by_type.liabilities %}
+    <div style="border:1px solid #bbb; background:#f8f8f8; padding:6px 8px; min-width:130px; max-width:150px;">
+      <div style="font-weight:bold; font-size:8.5px; margin-bottom:4px;">Liabilities:</div>
+      {% for b in by_type.liabilities %}
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:1px;">
+        <span>{{ b.account.name }}</span>
+        <span>${{ "{:,.2f}".format(b.balance) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- right non-ret -->
+  <div class="acct-col">
+    {% for b in nr_right %}
+    <div class="acct-circle">
+      <div class="acct-name">{{ b.account.name }}</div>
+      <div class="acct-bal">${{ "{:,.2f}".format(b.balance) }}</div>
+      <div class="acct-date">a/o {{ ao }}</div>
+      {% if b.cash_balance > 0 %}
+      <div class="cash-circle">
+        <div>${{ "{:,.0f}".format(b.cash_balance) }}</div>
+        <div>Cash</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── NON-RETIREMENT TOTAL ── -->
+<div style="text-align:center; margin-top:4px;">
+  <div style="display:inline-block; background:#555; color:white; padding:5px 20px; text-align:center;">
+    <div style="font-size:8px; letter-spacing:1px;">NON RETIREMENT TOTAL</div>
+    <div style="font-size:14px; font-weight:bold;">${{ "{:,.2f}".format(report.non_retirement + report.trust_value) }}</div>
+  </div>
+</div>
+
+</body>
+</html>

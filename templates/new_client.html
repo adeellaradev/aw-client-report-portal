@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-lg">
+  <h1 class="text-2xl font-bold mb-6">New Client</h1>
+  <form method="POST" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-4">
+    <div>
+      <label class="block text-sm font-medium mb-1">Full Name</label>
+      <input type="text" name="name" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Date of Birth</label>
+      <input type="date" name="dob" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">SSN Last 4</label>
+      <input type="text" name="ssn_last4" maxlength="4" pattern="\d{4}" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Monthly Salary Inflow ($)</label>
+      <input type="number" name="monthly_salary_inflow" step="0.01" min="0" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Agreed Budget Outflow ($)</label>
+      <input type="number" name="agreed_budget_outflow" step="0.01" min="0" required class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded text-sm hover:bg-blue-700">Create Client</button>
+      <a href="/" class="text-sm text-gray-500 px-5 py-2 hover:underline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
